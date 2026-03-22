@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Billionaire Barbershop — Premium Grooming. Royal Experience.</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:      #0A0A0A;
+      --black-2:    #111111;
+      --black-3:    #181818;
+      --gold:       #C9A84C;
+      --gold-light: #E2C26E;
+      --gold-dark:  #9A7A30;
+      --white:      #F5F5F5;
+      --white-dim:  rgba(245,245,245,0.65);
+      --font-head:  'Playfair Display', Georgia, serif;
+      --font-cond:  'Barlow Condensed', 'Arial Narrow', sans-serif;
+      --font-body:  'Inter', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── HEX PATTERN ──────────────────────────────────────────── */
+    .hex-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpolygon points='28,2 54,16 54,44 28,58 2,44 2,16' fill='none' stroke='%23C9A84C' stroke-width='0.4' opacity='0.18'/%3E%3Cpolygon points='28,52 54,66 54,94 28,108 2,94 2,66' fill='none' stroke='%23C9A84C' stroke-width='0.4' opacity='0.18'/%3E%3C/svg%3E");
+      background-size: 56px 100px;
+      pointer-events: none;
+    }
+
+    /* ─── NAV ─────────────────────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0) 100%);
+      transition: background 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(10,10,10,0.97);
+      border-bottom: 1px solid rgba(201,168,76,0.2);
+    }
+    .nav-logo {
+      font-family: var(--font-cond);
+      font-size: 1.3rem; font-weight: 800;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); text-decoration: none;
+    }
+    .nav-logo span { color: var(--white); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.75rem; font-weight: 500;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--white-dim); text-decoration: none;
+      transition: color 0.25s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      font-family: var(--font-body);
+      font-size: 0.72rem; font-weight: 600;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--black); background: var(--gold);
+      border: none; padding: 10px 24px;
+      cursor: pointer; text-decoration: none;
+      transition: background 0.25s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px;
+      background: none; border: none; cursor: pointer; padding: 4px;
+    }
+    .hamburger span {
+      width: 24px; height: 2px; background: var(--gold);
+      display: block; transition: all 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+    .mobile-menu {
+      display: none; position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(10,10,10,0.98); z-index: 99;
+      flex-direction: column; align-items: center; justify-content: center; gap: 40px;
+    }
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      font-family: var(--font-cond);
+      font-size: 2rem; font-weight: 700;
+      letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--white); text-decoration: none; transition: color 0.2s;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ─── BUTTONS ─────────────────────────────────────────────── */
+    .btn-gold {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--black); background: var(--gold);
+      padding: 18px 48px; text-decoration: none;
+      border: none; cursor: pointer;
+      position: relative; overflow: hidden;
+      transition: transform 0.25s;
+    }
+    .btn-gold::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.22) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+    }
+    .btn-gold:hover { transform: translateY(-2px); }
+    .btn-gold:hover::after { transform: translateX(100%); }
+
+    .btn-outline {
+      display: inline-block;
+      font-family: var(--font-body);
+      font-size: 0.75rem; font-weight: 600;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); background: transparent;
+      padding: 16px 44px; text-decoration: none;
+      border: 1px solid var(--gold); cursor: pointer;
+      transition: background 0.25s, color 0.25s, transform 0.25s;
+    }
+    .btn-outline:hover {
+      background: var(--gold); color: var(--black); transform: translateY(-2px);
+    }
+
+    /* ─── HERO ────────────────────────────────────────────────── */
+    #hero {
+      position: relative; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; overflow: hidden;
+      background: radial-gradient(ellipse 80% 60% at 50% 40%,
+                    rgba(201,168,76,0.10) 0%, rgba(10,10,10,0) 70%),
+                  var(--black);
+    }
+    #hero::before {
+      content: '';
+      position: absolute;
+      width: 700px; height: 700px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+      top: 50%; left: 50%;
+      transform: translate(-50%,-52%);
+      animation: pulse 4s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes pulse {
+      0%,100% { transform: translate(-50%,-52%) scale(1);    opacity: 1; }
+      50%      { transform: translate(-50%,-52%) scale(1.12); opacity: 0.7; }
+    }
+    .hero-inner {
+      position: relative; z-index: 2;
+      padding: 0 24px; max-width: 900px;
+    }
+    .hero-crown {
+      display: inline-flex; align-items: center; gap: 12px;
+      font-family: var(--font-body);
+      font-size: 0.7rem; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 28px;
+    }
+    .hero-crown::before,
+    .hero-crown::after {
+      content: ''; display: block;
+      width: 40px; height: 1px; background: var(--gold);
+    }
+    .hero-title {
+      font-family: var(--font-cond);
+      font-size: clamp(3.2rem, 9vw, 8rem);
+      font-weight: 800; letter-spacing: 0.06em;
+      text-transform: uppercase; line-height: 0.92;
+      color: var(--white); margin-bottom: 10px;
+    }
+    .hero-title .gold { color: var(--gold); }
+    .hero-divider {
+      width: 80px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 28px auto;
+    }
+    .hero-tagline {
+      font-family: var(--font-head);
+      font-size: clamp(1rem, 2.5vw, 1.5rem);
+      font-weight: 700; font-style: italic;
+      color: var(--white-dim); letter-spacing: 0.03em;
+      margin-bottom: 48px;
+    }
+    .hero-scroll {
+      position: absolute; bottom: 36px; left: 50%;
+      transform: translateX(-50%);
+      display: flex; flex-direction: column;
+      align-items: center; gap: 8px;
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(201,168,76,0.5); z-index: 2;
+      animation: bounce 2.4s ease-in-out infinite;
+    }
+    .hero-scroll::after {
+      content: ''; width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+    }
+    @keyframes bounce {
+      0%,100% { transform: translateX(-50%) translateY(0); }
+      50%      { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ─── SECTION COMMON ──────────────────────────────────────── */
+    section { position: relative; }
+    .section-label {
+      font-family: var(--font-body);
+      font-size: 0.68rem; font-weight: 500;
+      letter-spacing: 0.28em; text-transform: uppercase;
+      color: var(--gold);
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .section-label::before { content: ''; width: 32px; height: 1px; background: var(--gold); }
+    .section-title {
+      font-family: var(--font-cond);
+      font-size: clamp(2.4rem, 5vw, 4rem);
+      font-weight: 800; letter-spacing: 0.04em;
+      text-transform: uppercase; line-height: 1;
+      color: var(--white);
+    }
+    .section-divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      margin: 24px 0;
+    }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 48px; }
+    .text-gold { color: var(--gold); }
+
+    /* ─── ABOUT ───────────────────────────────────────────────── */
+    #about { background: var(--black-2); padding: 120px 0; overflow: hidden; }
+    .about-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: center;
+    }
+    .about-body {
+      font-size: 1.05rem; line-height: 1.9;
+      color: var(--white-dim); margin-bottom: 32px;
+    }
+    .about-stats { display: flex; gap: 48px; margin-top: 40px; }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-num {
+      font-family: var(--font-cond);
+      font-size: 2.8rem; font-weight: 800;
+      color: var(--gold); line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.7rem; letter-spacing: 0.15em;
+      text-transform: uppercase; color: var(--white-dim); margin-top: 6px;
+    }
+    .about-right {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .about-emblem {
+      width: 320px; height: 320px; border-radius: 50%;
+      border: 1px solid rgba(201,168,76,0.25);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .about-emblem::before {
+      content: ''; position: absolute; inset: 16px;
+      border-radius: 50%; border: 1px solid rgba(201,168,76,0.15);
+    }
+    .about-emblem::after {
+      content: ''; position: absolute; inset: 32px;
+      border-radius: 50%; border: 1px solid rgba(201,168,76,0.08);
+    }
+    .emblem-inner {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 6px; text-align: center; padding: 40px;
+    }
+    .emblem-icon {
+      font-size: 3.5rem; line-height: 1; margin-bottom: 8px;
+      filter: drop-shadow(0 0 12px rgba(201,168,76,0.5));
+    }
+    .emblem-text {
+      font-family: var(--font-cond);
+      font-size: 1.1rem; font-weight: 800;
+      letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold);
+    }
+    .emblem-sub {
+      font-size: 0.65rem; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--white-dim);
+    }
+    .corner-dec { position: absolute; width: 50px; height: 50px; }
+    .corner-dec.tl { top: -10px; left: -10px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner-dec.br { bottom: -10px; right: -10px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+
+    /* ─── SERVICES ────────────────────────────────────────────── */
+    #services { background: var(--black); padding: 120px 0; overflow: hidden; }
+    .services-header { text-align: center; margin-bottom: 72px; }
+    .services-header .section-label { justify-content: center; }
+    .services-header .section-label::before { display: none; }
+    .services-header .section-divider { margin: 24px auto; }
+    .services-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; }
+    .service-card {
+      background: var(--black-2);
+      border: 1px solid rgba(201,168,76,0.15);
+      padding: 48px 32px; position: relative; overflow: hidden;
+      cursor: default; transition: border-color 0.3s, transform 0.3s;
+    }
+    .service-card::before {
+      content: ''; position: absolute;
+      top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      transform: scaleX(0); transition: transform 0.4s ease;
+    }
+    .service-card::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.05) 0%, transparent 70%);
+      opacity: 0; transition: opacity 0.4s;
+    }
+    .service-card:hover { border-color: rgba(201,168,76,0.45); transform: translateY(-6px); }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover::after  { opacity: 1; }
+    .service-icon {
+      font-size: 2rem; margin-bottom: 20px; display: block;
+      filter: drop-shadow(0 0 8px rgba(201,168,76,0.35));
+    }
+    .service-name {
+      font-family: var(--font-cond);
+      font-size: 1.5rem; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--white); margin-bottom: 10px;
+    }
+    .service-desc {
+      font-size: 0.82rem; line-height: 1.65;
+      color: var(--white-dim); margin-bottom: 28px;
+    }
+    .service-price-wrap {
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .service-price {
+      font-family: var(--font-cond);
+      font-size: 1.8rem; font-weight: 700; color: var(--gold);
+    }
+    .service-price span {
+      font-size: 0.9rem; color: var(--white-dim);
+      font-family: var(--font-body); font-weight: 400;
+    }
+    .service-arrow {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--gold); font-size: 0.9rem;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .service-card:hover .service-arrow {
+      background: var(--gold); color: var(--black); border-color: var(--gold);
+    }
+    .services-cta { text-align: center; margin-top: 56px; }
+
+    /* ─── VISIT ───────────────────────────────────────────────── */
+    #visit { background: var(--black-3); padding: 120px 0; overflow: hidden; }
+    .visit-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 80px; align-items: start;
+    }
+    .info-block { margin-bottom: 40px; }
+    .info-label {
+      font-family: var(--font-body);
+      font-size: 0.65rem; font-weight: 600;
+      letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .info-label::before { content: ''; width: 18px; height: 1px; background: var(--gold); }
+    .info-value { font-size: 1rem; color: var(--white); line-height: 1.7; }
+    .info-value strong { font-weight: 500; color: var(--white); }
+    .map-wrap {
+      position: relative; background: var(--black-2);
+      border: 1px solid rgba(201,168,76,0.2);
+      overflow: hidden; height: 380px;
+    }
+    .map-wrap iframe {
+      width: 100%; height: 100%; border: none;
+      filter: grayscale(100%) invert(92%) contrast(0.85); opacity: 0.85;
+    }
+    .map-badge {
+      position: absolute; bottom: 16px; left: 16px;
+      background: rgba(10,10,10,0.9);
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 10px 16px;
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.75rem; color: var(--white);
+    }
+    .map-badge span { color: var(--gold); font-size: 1rem; }
+    .instagram-block {
+      display: flex; align-items: center; gap: 14px;
+      padding: 18px 22px;
+      border: 1px solid rgba(201,168,76,0.2);
+      background: rgba(201,168,76,0.04);
+      text-decoration: none;
+      transition: border-color 0.25s, background 0.25s;
+    }
+    .instagram-block:hover {
+      border-color: rgba(201,168,76,0.5);
+      background: rgba(201,168,76,0.08);
+    }
+    .ig-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; flex-shrink: 0;
+    }
+    .ig-text-top { font-size: 0.7rem; color: var(--white-dim); letter-spacing: 0.08em; }
+    .ig-handle {
+      font-family: var(--font-cond);
+      font-size: 1rem; font-weight: 700;
+      color: var(--gold); letter-spacing: 0.05em;
+    }
+    .visit-buttons { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+
+    /* ─── FOOTER ──────────────────────────────────────────────── */
+    footer {
+      background: #050505;
+      border-top: 1px solid rgba(201,168,76,0.12);
+      padding: 48px 0; text-align: center;
+    }
+    .footer-logo {
+      font-family: var(--font-cond);
+      font-size: 1.5rem; font-weight: 800;
+      letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 10px;
+    }
+    .footer-tagline {
+      font-size: 0.75rem; color: var(--white-dim);
+      letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 28px;
+    }
+    .footer-links {
+      display: flex; justify-content: center;
+      gap: 32px; list-style: none; margin-bottom: 32px;
+    }
+    .footer-links a {
+      font-size: 0.7rem; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--white-dim);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-copy { font-size: 0.65rem; color: rgba(245,245,245,0.25); letter-spacing: 0.08em; }
+    .footer-gold-line {
+      width: 60px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 32px;
+    }
+
+    /* ─── SCROLL REVEAL ───────────────────────────────────────── */
+    .reveal { opacity: 0; transform: translateY(32px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ─── FLOAT BOOK ──────────────────────────────────────────── */
+    .float-book {
+      display: none; position: fixed;
+      bottom: 24px; right: 24px; z-index: 50;
+      background: var(--gold); color: var(--black);
+      font-family: var(--font-body);
+      font-size: 0.7rem; font-weight: 700;
+      letter-spacing: 0.15em; text-transform: uppercase;
+      padding: 14px 22px; text-decoration: none;
+      box-shadow: 0 8px 32px rgba(201,168,76,0.35);
+      animation: float-pulse 3s ease-in-out infinite;
+    }
+    @keyframes float-pulse {
+      0%,100% { box-shadow: 0 8px 32px rgba(201,168,76,0.35); }
+      50%      { box-shadow: 0 12px 40px rgba(201,168,76,0.55); }
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .services-grid { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 18px 24px; }
+      .nav-links, .nav-cta { display: none; }
+      .hamburger { display: flex; }
+      .container { padding: 0 24px; }
+      #hero { padding: 100px 0 80px; }
+      .hero-title { font-size: clamp(2.6rem,11vw,5rem); }
+      .about-grid { grid-template-columns: 1fr; gap: 60px; }
+      .about-right { display: none; }
+      .about-stats { gap: 32px; }
+      .services-grid { grid-template-columns: 1fr; gap: 16px; }
+      .visit-grid { grid-template-columns: 1fr; gap: 60px; }
+      .map-wrap { height: 280px; }
+      #about, #services, #visit { padding: 80px 0; }
+      .float-book { display: block; }
+    }
+    @media (max-width: 480px) {
+      .hero-title { letter-spacing: 0.02em; }
+      .about-stats { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ NAV ═══════════════════════════════════════════════════════ -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Billionaire <span>Barbershop</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#visit">Visit</a></li>
+  </ul>
+  <a class="nav-cta"
+     href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+     target="_blank" rel="noopener">Book Now</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about"    onclick="closeMobile()">About</a>
+  <a href="#services" onclick="closeMobile()">Services</a>
+  <a href="#visit"    onclick="closeMobile()">Visit</a>
+  <a href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+     target="_blank" rel="noopener" style="color:var(--gold)" onclick="closeMobile()">Book Now</a>
+</div>
+
+<!-- Floating CTA (mobile) -->
+<a class="float-book"
+   href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+   target="_blank" rel="noopener">Book Now</a>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hex-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-crown">Est. Willemstad, Curaçao</div>
+    <h1 class="hero-title">
+      <span class="gold">Billionaire</span><br>Barbershop
+    </h1>
+    <div class="hero-divider"></div>
+    <p class="hero-tagline">Premium Grooming. Royal Experience.</p>
+    <a class="btn-gold"
+       href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+       target="_blank" rel="noopener">Book Now</a>
+  </div>
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- ══ ABOUT ══════════════════════════════════════════════════════ -->
+<section id="about">
+  <div class="hex-bg" style="opacity:0.4;"></div>
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-left">
+        <p class="section-label reveal">About Us</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          Crafted for<br><span class="text-gold">Excellence</span>
+        </h2>
+        <div class="section-divider reveal reveal-delay-2"></div>
+        <p class="about-body reveal reveal-delay-2">
+          Billionaire Barbershop brings luxury grooming to Willemstad,
+          Curaçao. Precision cuts, clean fades, and a premium experience
+          every time. Where the island's finest come to look their best —
+          and feel it, too.
+        </p>
+        <p class="about-body reveal reveal-delay-3" style="margin-bottom:0;">
+          Every visit is more than a haircut. It's a ritual. Our master
+          barbers blend Caribbean soul with world-class technique, ensuring
+          you leave looking sharp and feeling like royalty.
+        </p>
+        <div class="about-stats reveal reveal-delay-4">
+          <div class="stat-item">
+            <span class="stat-num">5★</span>
+            <span class="stat-label">Client Rating</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">100%</span>
+            <span class="stat-label">Premium Quality</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num">CW</span>
+            <span class="stat-label">Willemstad</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-right reveal reveal-delay-2">
+        <div class="about-emblem">
+          <div class="corner-dec tl"></div>
+          <div class="corner-dec br"></div>
+          <div class="emblem-inner">
+            <div class="emblem-icon">✦</div>
+            <div class="emblem-text">Billionaire</div>
+            <div class="emblem-text">Barbershop</div>
+            <div style="width:40px;height:1px;background:var(--gold);margin:10px 0;"></div>
+            <div class="emblem-sub">Premium · Curaçao</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SERVICES ════════════════════════════════════════════════════ -->
+<section id="services">
+  <div class="hex-bg"></div>
+  <div class="container">
+    <div class="services-header">
+      <p class="section-label reveal">Our Services</p>
+      <h2 class="section-title reveal reveal-delay-1">
+        The <span class="text-gold">Menu</span>
+      </h2>
+      <div class="section-divider reveal reveal-delay-2"></div>
+      <p class="reveal reveal-delay-2"
+         style="color:var(--white-dim);font-size:0.95rem;max-width:480px;margin:0 auto;">
+        Every service is executed with precision, care, and a level of
+        artistry worthy of the Billionaire name.
+      </p>
+    </div>
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <span class="service-icon">✂️</span>
+        <div class="service-name">Haircut</div>
+        <p class="service-desc">Precision scissor or clipper cut tailored to your face shape and personal style. Always clean. Always sharp.</p>
+        <div class="service-price-wrap">
+          <div class="service-price">— <span>Starting price</span></div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="service-card reveal reveal-delay-1">
+        <span class="service-icon">💈</span>
+        <div class="service-name">Fade</div>
+        <p class="service-desc">Flawless skin-to-length fade that blends seamlessly. A Billionaire signature — executed to perfection every time.</p>
+        <div class="service-price-wrap">
+          <div class="service-price">— <span>Starting price</span></div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="service-card reveal reveal-delay-2">
+        <span class="service-icon">🧔</span>
+        <div class="service-name">Beard Trim</div>
+        <p class="service-desc">Shape, line-up, and condition your beard to frame your face and command presence in every room you enter.</p>
+        <div class="service-price-wrap">
+          <div class="service-price">— <span>Starting price</span></div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+      <div class="service-card reveal reveal-delay-3">
+        <span class="service-icon">👦</span>
+        <div class="service-name">Kids Cut</div>
+        <p class="service-desc">A fun, patient, and premium experience for your little one. The next generation deserves the best too.</p>
+        <div class="service-price-wrap">
+          <div class="service-price">— <span>Starting price</span></div>
+          <div class="service-arrow">→</div>
+        </div>
+      </div>
+
+    </div>
+    <div class="services-cta reveal">
+      <a class="btn-gold"
+         href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+         target="_blank" rel="noopener">View Full Menu &amp; Book</a>
+    </div>
+  </div>
+</section>
+
+<!-- ══ VISIT ═══════════════════════════════════════════════════════ -->
+<section id="visit">
+  <div class="hex-bg" style="opacity:0.5;"></div>
+  <div class="container">
+    <div class="visit-grid">
+      <div>
+        <p class="section-label reveal">Find Us</p>
+        <h2 class="section-title reveal reveal-delay-1">
+          Visit <span class="text-gold">The Shop</span>
+        </h2>
+        <div class="section-divider reveal reveal-delay-2"></div>
+
+        <div class="info-block reveal reveal-delay-2">
+          <div class="info-label">📍 Address</div>
+          <div class="info-value">
+            Caracasbaaiweg 280, Unit 21 E<br>
+            Willemstad, Curaçao
+          </div>
+        </div>
+
+        <div class="info-block reveal reveal-delay-3">
+          <div class="info-label">🕐 Hours</div>
+          <div class="info-value">
+            Tuesday – Saturday<br>
+            <strong>8:00 AM – 7:00 PM</strong>
+          </div>
+        </div>
+
+        <div class="visit-buttons reveal reveal-delay-3">
+          <a class="btn-gold"
+             href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058"
+             target="_blank" rel="noopener">Book Appointment</a>
+          <a class="instagram-block"
+             href="https://www.instagram.com/billionaire_barbershop_cw"
+             target="_blank" rel="noopener">
+            <div class="ig-icon">📸</div>
+            <div>
+              <div class="ig-text-top">Follow us on Instagram</div>
+              <div class="ig-handle">@billionaire_barbershop_cw</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="reveal reveal-delay-2">
+        <div class="map-wrap">
+          <iframe
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3897.5!2d-68.8947!3d12.0820!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e85a3f3f3f3f3f3%3A0x0!2sCaracasbaaiweg%20280%2C%20Willemstad%2C%20Cura%C3%A7ao!5e0!3m2!1sen!2s!4v1"
+            allowfullscreen="" loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            title="Billionaire Barbershop Location">
+          </iframe>
+          <div class="map-badge">
+            <span>📍</span> Caracasbaaiweg 280 · Willemstad, Curaçao
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Billionaire Barbershop</div>
+  <div class="footer-tagline">Premium Grooming · Willemstad, Curaçao</div>
+  <div class="footer-gold-line"></div>
+  <ul class="footer-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#visit">Visit</a></li>
+    <li><a href="https://www.instagram.com/billionaire_barbershop_cw" target="_blank" rel="noopener">Instagram</a></li>
+    <li><a href="https://www.fresha.com/book-now/billionaire-barbershop-a5rmrkpz/all-offer?id=1419058" target="_blank" rel="noopener">Book Now</a></li>
+  </ul>
+  <p class="footer-copy">© 2026 Billionaire Barbershop. All rights reserved. Willemstad, Curaçao.</p>
+</footer>
+
+<!-- ══ JS ════════════════════════════════════════════════════════ -->
+<script>
+  /* Sticky nav */
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* Hamburger */
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    mobileMenu.classList.toggle('open');
+    document.body.style.overflow = mobileMenu.classList.contains('open') ? 'hidden' : '';
+  });
+  function closeMobile() {
+    hamburger.classList.remove('open');
+    mobileMenu.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  /* Scroll reveal */
+  const reveals = document.querySelectorAll('.reveal');
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => revealObs.observe(el));
+
+  /* Hero parallax */
+  const heroInner = document.querySelector('.hero-inner');
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    if (y < window.innerHeight) {
+      heroInner.style.transform = `translateY(${y * 0.18}px)`;
+      heroInner.style.opacity   = 1 - y / (window.innerHeight * 0.85);
+    }
+  }, { passive: true });
+</script>
+</body>
+</html>
